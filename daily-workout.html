@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily workout</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700&display=swap">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0c1a3d; --card:#16265a; --card2:#1d3170; --line:#2c428a;
+  --text:#f2f5ff; --muted:#9db0e6; --accent:#ff8fb8; --accent-ink:#2a0b1a; --ok:#7be3b0;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    color-scheme: light;
+    --bg:#eef2ff; --card:#ffffff; --card2:#e4eaff; --line:#c3cff5;
+    --text:#14204a; --muted:#5a6aa3; --accent:#e8508a; --accent-ink:#ffffff; --ok:#1f9d66;
+  }
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Nunito',system-ui,sans-serif;font-weight:600;min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:16px 16px 110px}
+h1{font-family:'Fredoka',system-ui,sans-serif;font-weight:600;font-size:28px;margin:8px 0 2px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+.tabs{display:flex;gap:6px;background:var(--card);padding:5px;border-radius:999px;margin-bottom:18px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.tabs button{flex:1;border:0;border-radius:999px;padding:11px 8px;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:15px}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.cat{margin-bottom:18px}
+.cat h2{font-family:'Fredoka',system-ui,sans-serif;font-weight:500;font-size:17px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.cat h2 small{color:var(--ok);font-family:'Nunito',sans-serif;font-size:13px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;color:var(--text);font:inherit;font-size:15px;min-height:52px}
+.opt .box{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--muted);display:grid;place-items:center;font-size:14px;color:transparent}
+.opt.adv{border-style:dashed}
+.opt[aria-pressed="true"]{background:var(--card2);border-color:var(--accent)}
+.opt[aria-pressed="true"] .box{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.legend{color:var(--muted);font-size:13px;margin:-6px 0 16px}
+.cw{position:relative;display:flex}
+.cw .opt{width:100%;padding-right:34px}
+.del{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:0;background:var(--card2);color:var(--muted);font:inherit;font-size:16px;line-height:1;padding:0}
+.add{display:flex;gap:8px;margin-top:8px}
+.add input{flex:1;min-width:0;background:transparent;border:2px dashed var(--line);border-radius:14px;padding:11px 12px;color:var(--text);font:inherit;font-size:15px}
+.add input::placeholder{color:var(--muted)}
+.add button{flex:none;border:0;border-radius:14px;padding:0 16px;background:var(--card2);color:var(--text);font:inherit;font-weight:700;font-size:15px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 35%)}
+.bar button,.big{display:block;width:100%;max-width:520px;margin:0 auto;border:0;border-radius:16px;padding:16px;background:var(--accent);color:var(--accent-ink);font:inherit;font-family:'Fredoka',sans-serif;font-weight:600;font-size:18px}
+.bar button:disabled{opacity:.45}
+.prog{height:12px;background:var(--card);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.prog i{display:block;height:100%;width:0;background:var(--ok);border-radius:99px;transition:width .3s}
+.count{color:var(--muted);font-size:14px;margin-bottom:16px}
+.item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;color:var(--text);font:inherit}
+.item .box{flex:none;width:30px;height:30px;border-radius:10px;border:2px solid var(--muted);display:grid;place-items:center;font-size:18px;color:transparent}
+.item b{display:block;font-size:17px}
+.item span{color:var(--muted);font-size:13px}
+.item[aria-pressed="true"]{border-color:var(--ok)}
+.item[aria-pressed="true"] .box{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.item[aria-pressed="true"] b{text-decoration:line-through;opacity:.6}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.ghost{margin-top:14px;background:transparent;color:var(--muted);border:2px solid var(--line);font-size:15px;font-family:'Nunito',sans-serif}
+.done{position:fixed;inset:0;background:rgba(8,14,36,.82);display:none;place-items:center;padding:24px;z-index:20}
+.done.show{display:grid}
+.done div{background:var(--card);border:2px solid var(--accent);border-radius:28px;padding:30px 24px;text-align:center;max-width:340px;animation:pop .4s cubic-bezier(.3,1.5,.5,1)}
+.done .e{font-size:56px;line-height:1.1}
+.done h3{font-family:'Fredoka',sans-serif;font-size:26px;margin:10px 0 6px}
+.done p{color:var(--muted);margin:0 0 18px}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.done div{animation:none}.prog i{transition:none}}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Today’s workout</h1>
+  <p class="sub" id="date"></p>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tPick" aria-selected="true">Pick moves</button>
+    <button role="tab" id="tGo" aria-selected="false">My workout</button>
+  </div>
+
+  <section id="pick">
+    <p class="legend">Choose one per category. Solid border = beginner, dashed = advanced. Skip any you don’t want today. Add your own moves under each category.</p>
+    <div id="cats"></div>
+    <div class="bar"><button id="start" disabled>Start workout</button></div>
+  </section>
+
+  <section id="go" hidden>
+    <div class="prog"><i id="fill"></i></div>
+    <div class="count" id="count"></div>
+    <div id="list"></div>
+    <div class="empty" id="empty" hidden>Nothing picked yet. Head to “Pick moves” first.</div>
+    <button class="big ghost" id="reset" hidden>Clear ticks</button>
+    <button class="big ghost" id="clearAll" hidden>Start a fresh list</button>
+  </section>
+</main>
+
+<div class="done" id="done" role="dialog" aria-modal="true">
+  <div>
+    <div class="e">🎉💖💪</div>
+    <h3>You did it!</h3>
+    <p id="msg">Every single move, ticked off. Be proud of yourself, go stretch and drink some water.</p>
+    <button class="big" id="close">Yay</button>
+  </div>
+</div>
+
+<script>
+var DATA=[
+ ["Squat",[["Goblet squat",0],["Leg press",0],["Barbell back squat",1],["Zercher squat",1]]],
+ ["Hinge",[["Glute bridge",0],["Hip thrust",0],["RDL",1],["Conventional deadlift",1]]],
+ ["Lunge",[["Step up",0],["Split squat",0],["Reverse lunge",1],["Walking lunge",1]]],
+ ["Push (vertical)",[["Landmine press",0],["Overhead press",0],["Push press",1]]],
+ ["Push (horizontal)",[["Incline push up",0],["Chest press",0],["Full push up",1]]],
+ ["Pull (vertical)",[["Lat pulldown",0],["Assisted pull up",0],["Pull up",1]]],
+ ["Pull (horizontal)",[["Dumbbell row",0],["Barbell row",0]]],
+ ["Carry",[["Farmer carry",0],["Suitcase carry",0],["Waiter walk",1]]],
+ ["Rotation",[["Russian twist",0],["Plank hip dips",0],["Woodchop",1]]],
+ ["Anti-rotation",[["Overhead march",0],["Side plank",0],["Pallof press",1]]]
+];
+var MSGS=[
+ "Every single move, ticked off. Be proud of yourself, go stretch and drink some water.",
+ "Workout complete! Your future self says thank you.",
+ "All done, superstar. Rest up, you earned it."
+];
+var KEY="dailyWorkoutV1";
+var today=new Date().toISOString().slice(0,10);
+var S={picks:{},done:{},custom:{},day:today};
+try{var raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw)||S}}catch(e){}
+if(!S.picks)S.picks={};
+if(!S.custom)S.custom={};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
+if(S.day!==today){S.done={};S.day=today}
+if(!S.done)S.done={};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+$("date").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
+
+function renderPick(){
+  var h="";
+  DATA.forEach(function(c,ci){
+    var chosen=S.picks[c[0]];
+    h+='<div class="cat"><h2>'+c[0]+(chosen?'<small>✓ chosen</small>':'')+'</h2><div class="opts">';
+    c[1].forEach(function(m){
+      var on=chosen===m[0];
+      h+='<button class="opt'+(m[1]?' adv':'')+'" aria-pressed="'+on+'" data-c="'+ci+'" data-m="'+m[0]+'"><span class="box">✓</span>'+m[0]+'</button>';
+    });
+    (S.custom[c[0]]||[]).forEach(function(n){
+      var on=chosen===n;
+      h+='<div class="cw"><button class="opt" aria-pressed="'+on+'" data-c="'+ci+'" data-m="'+esc(n)+'"><span class="box">✓</span>'+esc(n)+'</button><button class="del" aria-label="Remove '+esc(n)+'" data-dc="'+ci+'" data-dn="'+esc(n)+'">×</button></div>';
+    });
+    h+='</div><form class="add" data-c="'+ci+'"><input type="text" maxlength="40" placeholder="Add your own…" aria-label="Add your own '+c[0]+' move"><button type="submit">Add</button></form></div>';
+  });
+  $("cats").innerHTML=h;
+  var n=Object.keys(S.picks).length;
+  $("start").disabled=n===0;
+  $("start").textContent=n?"Start workout ("+n+" moves)":"Pick at least one move";
+}
+$("cats").addEventListener("click",function(e){
+  var d=e.target.closest(".del");
+  if(d){
+    var dc=DATA[d.dataset.dc][0],dn=d.dataset.dn;
+    S.custom[dc]=(S.custom[dc]||[]).filter(function(x){return x!==dn});
+    if(S.picks[dc]===dn){delete S.picks[dc];delete S.done[dc]}
+    save();var y0=window.scrollY;renderPick();window.scrollTo(0,y0);return;
+  }
+  var b=e.target.closest(".opt");if(!b)return;
+  var cat=DATA[b.dataset.c][0],m=b.dataset.m;
+  if(S.picks[cat]===m){delete S.picks[cat];delete S.done[cat]}
+  else{S.picks[cat]=m;delete S.done[cat]}
+  save();
+  var y=window.scrollY;renderPick();window.scrollTo(0,y);
+});
+
+$("cats").addEventListener("submit",function(e){
+  e.preventDefault();
+  var f=e.target,name=f.querySelector("input").value.trim().replace(/\s+/g," ");
+  if(!name)return;
+  var cat=DATA[f.dataset.c][0];
+  var all=DATA[f.dataset.c][1].map(function(m){return m[0]}).concat(S.custom[cat]||[]);
+  var dup=all.some(function(x){return x.toLowerCase()===name.toLowerCase()});
+  if(!dup){
+    (S.custom[cat]=S.custom[cat]||[]).push(name);
+    S.picks[cat]=name;delete S.done[cat];
+    save();
+  }
+  var y=window.scrollY;renderPick();window.scrollTo(0,y);
+});
+
+function renderGo(){
+  var cats=DATA.filter(function(c){return S.picks[c[0]]});
+  var h="",d=0;
+  cats.forEach(function(c){
+    var on=!!S.done[c[0]];if(on)d++;
+    h+='<button class="item" aria-pressed="'+on+'" data-cat="'+c[0]+'"><span class="box">✓</span><div><b>'+S.picks[c[0]]+'</b><span>'+c[0]+'</span></div></button>';
+  });
+  $("list").innerHTML=h;
+  $("empty").hidden=cats.length>0;
+  $("reset").hidden=cats.length===0;
+  $("clearAll").hidden=cats.length===0;
+  $("fill").style.width=(cats.length?d/cats.length*100:0)+"%";
+  $("count").textContent=cats.length?d+" of "+cats.length+" done":"";
+  return cats.length>0&&d===cats.length;
+}
+$("list").addEventListener("click",function(e){
+  var b=e.target.closest(".item");if(!b)return;
+  var c=b.dataset.cat;
+  if(S.done[c])delete S.done[c];else S.done[c]=1;
+  save();
+  if(renderGo()){
+    $("msg").textContent=MSGS[Math.floor(Math.random()*MSGS.length)];
+    $("done").classList.add("show");$("close").focus();
+  }
+});
+$("close").onclick=function(){$("done").classList.remove("show")};
+$("reset").onclick=function(){S.done={};save();renderGo()};
+$("clearAll").onclick=function(){S.picks={};S.done={};save();renderPick();renderGo();show("pick")};
+
+function show(w){
+  var p=w==="pick";
+  $("pick").hidden=!p;$("go").hidden=p;
+  $("tPick").setAttribute("aria-selected",p);
+  $("tGo").setAttribute("aria-selected",!p);
+  if(!p)renderGo();
+  window.scrollTo(0,0);
+}
+$("tPick").onclick=function(){show("pick")};
+$("tGo").onclick=function(){show("go")};
+$("start").onclick=function(){show("go")};
+renderPick();
+</script>
+</body>
+</html>

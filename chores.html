@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chores">
+<title>Chores</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700&display=swap">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0f2a2e; --card:#17393e; --card2:#1f4a50; --line:#2f6168;
+  --text:#effaf7; --muted:#9cc7c1; --accent:#ffb38a; --accent-ink:#3a1a08; --ok:#8be8b4; --warn:#ffd479;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    color-scheme: light;
+    --bg:#eefaf6; --card:#ffffff; --card2:#dff3ec; --line:#b9dfd4;
+    --text:#123438; --muted:#4f7d78; --accent:#e8743b; --accent-ink:#ffffff; --ok:#1f9d66; --warn:#a96a00;
+  }
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Nunito',system-ui,sans-serif;font-weight:600;min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:16px 16px 60px}
+h1{font-family:'Fredoka',system-ui,sans-serif;font-weight:600;font-size:28px;margin:8px 0 2px}
+h2{font-family:'Fredoka',system-ui,sans-serif;font-weight:500;font-size:18px;margin:20px 0 8px}
+.sub{color:var(--muted);margin:0 0 14px;font-size:15px}
+.tabs{display:flex;gap:6px;background:var(--card);padding:5px;border-radius:999px;margin-bottom:16px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.tabs button{flex:1;border:0;border-radius:999px;padding:11px 6px;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:15px}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.streak{display:inline-block;background:var(--card2);border-radius:999px;padding:6px 14px;font-size:14px;margin-bottom:12px}
+.prog{height:12px;background:var(--card);border-radius:99px;overflow:hidden;margin:4px 0}
+.prog i{display:block;height:100%;width:0;background:var(--ok);border-radius:99px;transition:width .3s}
+.count{color:var(--muted);font-size:14px;margin-bottom:14px}
+.row{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
+.item{flex:1;display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;color:var(--text);font:inherit}
+.item.late{border-color:var(--warn)}
+.box{flex:none;width:30px;height:30px;border-radius:10px;border:2px solid var(--muted);display:grid;place-items:center;font-size:18px;color:transparent}
+.item b{display:block;font-size:17px}
+.item span.s{color:var(--muted);font-size:13px}
+.item.late span.s{color:var(--warn)}
+.item[aria-pressed="true"]{border-color:var(--ok)}
+.item[aria-pressed="true"] .box{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.item[aria-pressed="true"] b{text-decoration:line-through;opacity:.6}
+.skip{flex:none;border:2px solid var(--line);background:transparent;color:var(--muted);border-radius:16px;padding:0 12px;font:inherit;font-size:13px}
+.empty{text-align:center;color:var(--muted);padding:36px 10px}
+.need{flex:1;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px}
+.need b{display:block;font-size:17px}
+.need .s{color:var(--muted);font-size:13px}
+.nbtn{flex:none;border:0;border-radius:16px;padding:0 14px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;font-size:14px}
+.nbtn.on{background:var(--card2);color:var(--ok)}
+.day{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.day.now{border-color:var(--accent)}
+.day h3{margin:0 0 6px;font-family:'Fredoka',sans-serif;font-weight:500;font-size:16px;display:flex;justify-content:space-between}
+.day h3 small{color:var(--accent);font-family:'Nunito',sans-serif;font-weight:700}
+.day p{margin:4px 0;display:flex;gap:10px;font-size:15px}
+.day p i{font-style:normal;width:18px;text-align:center;color:var(--muted)}
+.day p.ok i{color:var(--ok)}
+.day p.ok{opacity:.7}
+.day .rest{color:var(--muted);font-size:14px}
+.chore{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.chore div{flex:1;min-width:0}
+.chore b{display:block;font-size:16px}
+.chore span{color:var(--muted);font-size:13px}
+.sm{border:0;border-radius:10px;padding:8px 10px;background:var(--card2);color:var(--text);font:inherit;font-size:13px;font-weight:700}
+form{background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:14px;margin-top:6px}
+input[type=text],input[type=number],input[type=date],select{width:100%;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:11px 12px;color:var(--text);font:inherit;font-size:16px;color-scheme:inherit}
+.seg,.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.seg button,.chips button{flex:1;border:2px solid var(--line);background:transparent;color:var(--text);border-radius:12px;padding:10px 6px;font:inherit;font-size:14px}
+.seg button[aria-pressed="true"],.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ev{display:grid;grid-template-columns:auto 80px 1fr;gap:8px;align-items:center;margin:12px 0}
+.ev label{grid-column:1/-1;color:var(--muted);font-size:13px}
+.big{display:block;width:100%;border:0;border-radius:16px;padding:15px;background:var(--accent);color:var(--accent-ink);font-family:'Fredoka',sans-serif;font-weight:600;font-size:18px}
+.big.ghost{margin-top:8px;background:transparent;color:var(--muted);border:2px solid var(--line);font-family:'Nunito',sans-serif;font-size:15px}
+.err{color:var(--warn);font-size:14px;margin:8px 0 0}
+.done{position:fixed;inset:0;background:rgba(6,20,22,.82);display:none;place-items:center;padding:24px;z-index:20}
+.done.show{display:grid}
+.done div{background:var(--card);border:2px solid var(--accent);border-radius:28px;padding:30px 24px;text-align:center;max-width:340px;animation:pop .4s cubic-bezier(.3,1.5,.5,1)}
+.done .e{font-size:56px;line-height:1.1}
+.done h3{font-family:'Fredoka',sans-serif;font-size:26px;margin:10px 0 6px}
+.done p{color:var(--muted);margin:0 0 18px}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.done div{animation:none}.prog i{transition:none}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Chores</h1>
+  <p class="sub" id="date"></p>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t0" aria-selected="true">Today</button>
+    <button role="tab" id="t1" aria-selected="false">Week</button>
+    <button role="tab" id="t2" aria-selected="false">Chores</button>
+  </div>
+
+  <section id="p0">
+    <div class="streak" id="streak"></div>
+    <div class="prog"><i id="fill"></i></div>
+    <div class="count" id="count"></div>
+    <div id="list"></div>
+    <div class="empty" id="empty" hidden></div>
+    <div id="needBox"></div>
+  </section>
+
+  <section id="p1" hidden><div id="week"></div></section>
+
+  <section id="p2" hidden>
+    <div id="chores"></div>
+    <h2 id="formTitle">Add a chore</h2>
+    <form id="f">
+      <input type="text" id="name" maxlength="50" placeholder="e.g. Sweep the floor" aria-label="Chore name">
+      <div class="seg">
+        <button type="button" id="mDays" aria-pressed="true">On certain weekdays</button>
+        <button type="button" id="mEvery" aria-pressed="false">Every X days or weeks</button>
+        <button type="button" id="mNeed" aria-pressed="false">Only when needed</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="ev" id="everyBox" hidden>
+        <span>Every</span>
+        <input type="number" id="n" min="1" max="60" value="2" aria-label="Number">
+        <select id="unit" aria-label="Unit"><option value="days">days</option><option value="weeks">weeks</option></select>
+        <label for="start">First time on</label>
+        <input type="date" id="start" style="grid-column:1/-1">
+      </div>
+      <div class="err" id="err" hidden></div>
+      <button type="submit" class="big" id="save" style="margin-top:12px">Add chore</button>
+      <button type="button" class="big ghost" id="cancel" hidden>Cancel editing</button>
+    </form>
+  </section>
+</main>
+
+<div class="done" id="done" role="dialog" aria-modal="true">
+  <div>
+    <div class="e">🎉🧹✨</div>
+    <h3>All done!</h3>
+    <p id="msg"></p>
+    <button class="big" id="close">Yay</button>
+  </div>
+</div>
+
+<script>
+var K="choresV1",S={chores:[],done:{},cleared:{},need:{}};
+try{var raw=localStorage.getItem(K);if(raw){S=Object.assign(S,JSON.parse(raw))}}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
+function dk(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function pk(k){var p=k.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function addD(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)}
+function now(){var t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())}
+var DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],ORDER=[1,2,3,4,5,6,0];
+var MSGS=["Everything’s ticked off. Your home says thank you!","All chores done, you absolute star. Time to put your feet up.","Clean sweep! Go enjoy a well-earned break."];
+
+function isDue(c,d){
+  var k=dk(d);if(k<c.created)return false;
+  if(c.type==="need")return false;
+  if(c.type==="days")return c.days.indexOf(d.getDay())>-1;
+  var step=c.n*(c.unit==="weeks"?7:1);
+  var diff=Math.round((d-pk(c.start))/864e5);
+  return diff>=0&&diff%step===0;
+}
+function doneOn(id,k){var a=S.done[k];return !!a&&a.indexOf(id)>-1}
+function lastDone(id){var m="";for(var k in S.done){if(S.done[k].indexOf(id)>-1&&k>m)m=k}return m}
+function overdue(c,t){
+  var floor=[dk(addD(t,-15)),lastDone(c.id),S.cleared[c.id]||""].sort().pop();
+  for(var i=1;i<=14;i++){
+    var d=addD(t,-i),k=dk(d);
+    if(k<=floor||k<c.created)break;
+    if(isDue(c,d))return k;
+  }
+  return null;
+}
+function todayItems(){
+  var t=now(),tk=dk(t),items=[];
+  S.chores.forEach(function(c){
+    var due=isDue(c,t),dn=doneOn(c.id,tk),od=due?null:overdue(c,t);
+    if(due||dn||od)items.push({c:c,due:due,done:dn,od:od});
+  });
+  items.sort(function(a,b){return (a.done-b.done)||((b.od?1:0)-(a.od?1:0))});
+  return items;
+}
+function streak(){
+  if(!S.chores.length)return 0;
+  var t=now(),s=0,earliest=S.chores.map(function(c){return c.created}).sort()[0];
+  for(var i=0;i<400;i++){
+    var d=addD(t,-i),k=dk(d);if(k<earliest)break;
+    var due=S.chores.filter(function(c){return isDue(c,d)});
+    if(!due.length)continue;
+    if(due.every(function(c){return doneOn(c.id,k)}))s++;
+    else if(i>0)break;
+  }
+  return s;
+}
+function desc(c){
+  if(c.type==="need")return "Whenever it’s needed";
+  if(c.type==="days")return ORDER.filter(function(d){return c.days.indexOf(d)>-1}).map(function(d){return DN[d]}).join(", ");
+  return "Every "+(c.n>1?c.n+" ":"")+(c.unit==="weeks"?(c.n>1?"weeks":"week"):(c.n>1?"days":"day"))+", from "+pk(c.start).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+}
+
+function lastNeed(id){var a=S.need[id]||[];return a.length?a.slice().sort().pop():""}
+function ago(k){var n=Math.round((now()-pk(k))/864e5);return n<=0?"today":n===1?"yesterday":n+" days ago"}
+function renderNeed(){
+  var list=S.chores.filter(function(c){return c.type==="need"}),tk=dk(now()),h="";
+  if(!list.length){$("needBox").innerHTML="";return}
+  h+='<h2>Whenever it’s needed</h2>';
+  list.forEach(function(c){
+    var l=lastNeed(c.id),isT=l===tk;
+    h+='<div class="row"><div class="need"><b>'+esc(c.name)+'</b><span class="s">'+(l?"Last done "+ago(l):"Not done yet")+'</span></div><button class="nbtn'+(isT?' on':'')+'" data-need="'+c.id+'">'+(isT?'✓ Done · Undo':'Done now')+'</button></div>';
+  });
+  $("needBox").innerHTML=h;
+}
+$("needBox").addEventListener("click",function(e){
+  var b=e.target.closest("[data-need]");if(!b)return;
+  var id=b.dataset.need,tk=dk(now()),a=S.need[id]=S.need[id]||[],i=a.indexOf(tk);
+  if(i>-1)a.splice(i,1);else a.push(tk);
+  save();renderNeed();
+});
+function renderToday(){
+  var items=todayItems(),d=items.filter(function(i){return i.done}).length,h="";
+  items.forEach(function(i){
+    var sub=i.done?(i.due?"Done":"Carried over"):(i.due?"Today":"Overdue since "+pk(i.od).toLocaleDateString("en-GB",{weekday:"long"}));
+    h+='<div class="row"><button class="item'+(!i.due&&!i.done?' late':'')+'" aria-pressed="'+i.done+'" data-id="'+i.c.id+'"><span class="box">✓</span><div><b>'+esc(i.c.name)+'</b><span class="s">'+sub+'</span></div></button>';
+    if(!i.due&&!i.done)h+='<button class="skip" data-skip="'+i.c.id+'">Skip</button>';
+    h+='</div>';
+  });
+  $("list").innerHTML=h;renderNeed();
+  var n=streak();
+  $("streak").textContent=n>0?"🔥 "+n+(n===1?" day":" days")+" in a row":"Finish today’s list to start a streak";
+  $("fill").style.width=(items.length?d/items.length*100:0)+"%";
+  $("count").textContent=items.length?d+" of "+items.length+" done":"";
+  var e=$("empty");
+  if(!S.chores.length){e.hidden=false;e.textContent="No chores yet. Add your first one in the Chores tab."}
+  else if(!items.length){e.hidden=false;e.textContent="Nothing due today. Enjoy the rest day 🌿"}
+  else e.hidden=true;
+  return items.length>0&&d===items.length;
+}
+$("list").addEventListener("click",function(e){
+  var s=e.target.closest(".skip");
+  if(s){S.cleared[s.dataset.skip]=dk(addD(now(),-1));save();renderToday();return}
+  var b=e.target.closest(".item");if(!b)return;
+  var tk=dk(now()),id=b.dataset.id,a=S.done[tk]=S.done[tk]||[],ix=a.indexOf(id),ticked=ix<0;
+  if(ticked)a.push(id);else a.splice(ix,1);
+  save();
+  if(renderToday()&&ticked){
+    $("msg").textContent=MSGS[Math.floor(Math.random()*MSGS.length)];
+    $("done").classList.add("show");$("close").focus();
+  }
+});
+$("close").onclick=function(){$("done").classList.remove("show")};
+
+function renderWeek(){
+  var t=now(),tk=dk(t),start=addD(t,-((t.getDay()+6)%7)),h="";
+  for(var i=0;i<7;i++){
+    var d=addD(start,i),k=dk(d),isT=k===tk;
+    var due=S.chores.filter(function(c){return isDue(c,d)});
+    h+='<div class="day'+(isT?' now':'')+'"><h3>'+d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric"})+(isT?'<small>today</small>':'')+'</h3>';
+    if(!due.length)h+='<div class="rest">Rest day 🌿</div>';
+    due.forEach(function(c){
+      var ok=doneOn(c.id,k),past=k<tk;
+      h+='<p class="'+(ok?'ok':'')+'"><i>'+(ok?'✓':(past?'–':'○'))+'</i>'+esc(c.name)+'</p>';
+    });
+    h+='</div>';
+  }
+  $("week").innerHTML=h;
+}
+
+var F={id:null,mode:"days",days:[]};
+function renderChores(){
+  var h="";
+  S.chores.forEach(function(c){
+    h+='<div class="chore"><div><b>'+esc(c.name)+'</b><span>'+desc(c)+'</span></div><button class="sm" data-edit="'+c.id+'">Edit</button><button class="sm" data-del="'+c.id+'">'+(F.pend===c.id?'Sure?':'Delete')+'</button></div>';
+  });
+  $("chores").innerHTML=h;
+}
+function setMode(m){
+  F.mode=m;
+  $("mDays").setAttribute("aria-pressed",m==="days");
+  $("mEvery").setAttribute("aria-pressed",m==="every");
+  $("mNeed").setAttribute("aria-pressed",m==="need");
+  $("chips").hidden=m!=="days";
+  $("everyBox").hidden=m!=="every";
+}
+function drawChips(){
+  $("chips").innerHTML=ORDER.map(function(d){return '<button type="button" data-d="'+d+'" aria-pressed="'+(F.days.indexOf(d)>-1)+'">'+DN[d]+'</button>'}).join("");
+}
+function resetForm(){
+  F={id:null,mode:"days",days:[]};
+  $("name").value="";$("n").value=2;$("unit").value="days";$("start").value=dk(now());
+  $("err").hidden=true;$("cancel").hidden=true;
+  $("save").textContent="Add chore";$("formTitle").textContent="Add a chore";
+  setMode("days");drawChips();
+}
+$("mDays").onclick=function(){setMode("days")};
+$("mEvery").onclick=function(){setMode("every")};
+$("mNeed").onclick=function(){setMode("need")};
+$("chips").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  var d=+b.dataset.d,i=F.days.indexOf(d);
+  if(i>-1)F.days.splice(i,1);else F.days.push(d);
+  drawChips();
+});
+$("cancel").onclick=resetForm;
+$("f").addEventListener("submit",function(e){
+  e.preventDefault();
+  var name=$("name").value.trim(),err=$("err");
+  if(!name){err.textContent="Give the chore a name.";err.hidden=false;return}
+  var c={id:F.id||("c"+Date.now()),name:name,type:F.mode,created:dk(now())};
+  if(F.mode==="days"){
+    if(!F.days.length){err.textContent="Pick at least one weekday.";err.hidden=false;return}
+    c.days=F.days.slice();
+  }else{
+    var n=F.mode==="need"?1:parseInt($("n").value,10);
+    if(!(n>=1)){err.textContent="Enter a number of 1 or more.";err.hidden=false;return}
+    c.n=n;c.unit=$("unit").value;c.start=$("start").value||dk(now());
+  }
+  if(F.id){
+    var old=S.chores.filter(function(x){return x.id===F.id})[0];
+    if(old)c.created=old.created;
+    S.chores=S.chores.map(function(x){return x.id===F.id?c:x});
+  }else S.chores.push(c);
+  save();resetForm();renderChores();
+});
+$("chores").addEventListener("click",function(e){
+  var ed=e.target.closest("[data-edit]"),dl=e.target.closest("[data-del]");
+  if(ed){
+    var c=S.chores.filter(function(x){return x.id===ed.dataset.edit})[0];if(!c)return;
+    F={id:c.id,mode:c.type,days:(c.days||[]).slice()};
+    $("name").value=c.name;
+    if(c.type==="every"){$("n").value=c.n;$("unit").value=c.unit;$("start").value=c.start}
+    setMode(c.type);drawChips();
+    $("save").textContent="Save changes";$("formTitle").textContent="Edit chore";$("cancel").hidden=false;
+    $("f").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  if(dl){
+    var id=dl.dataset.del;
+    if(F.pend===id){
+      S.chores=S.chores.filter(function(x){return x.id!==id});
+      delete S.cleared[id];delete S.need[id];
+      for(var k in S.done){S.done[k]=S.done[k].filter(function(x){return x!==id})}
+      if(F.id===id)resetForm();
+      F.pend=null;save();
+    }else F.pend=id;
+    renderChores();
+  }
+});
+
+function show(i){
+  for(var j=0;j<3;j++){
+    $("p"+j).hidden=j!==i;
+    $("t"+j).setAttribute("aria-selected",j===i);
+  }
+  F.pend=null;
+  if(i===0)renderToday();
+  if(i===1)renderWeek();
+  if(i===2)renderChores();
+  window.scrollTo(0,0);
+}
+[0,1,2].forEach(function(i){$("t"+i).onclick=function(){show(i)}});
+$("date").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+resetForm();renderToday();
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&!$("p0").hidden){$("date").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});renderToday()}});
+</script>
+</body>
+</html>
